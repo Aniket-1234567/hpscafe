@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Contact Admin{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h2>Contact Admin</h2>
+  <div id="chat-box" class="border rounded p-3 mb-3 bg-light" style="height:350px; overflow-y:auto;">
+    {% for msg in messages %}
+      {% if msg.sender == session['username'] %}
+        <div>[{{ msg.timestamp }}] You: {{ msg.message }}</div>
+      {% else %}
+        <div><b>Admin</b> [{{ msg.timestamp }}]: {{ msg.message }}</div>
+      {% endif %}
+    {% endfor %}
+  </div>
+  
+  <form id="chat-form" class="d-flex">
+    <input id="chat-input" class="form-control me-2" type="text" placeholder="Type your message..." autocomplete="off" required>
+    <button class="btn btn-primary" type="submit">Send</button>
+  </form>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"></script>
+<script>
+  var socket = io();
+
+  // Join admin room + private room for this student (server handles private join)
+  socket.emit('join', {room: 'admin_room'});
+
+  // --- When student sends message ---
+  document.getElementById('chat-form').onsubmit = function(e) {
+      e.preventDefault();
+      var msg = document.getElementById('chat-input').value;
+      if (msg.trim()) {
+          socket.emit('chat_message', {message: msg});
+          document.getElementById('chat-input').value = '';
+      }
+  };
+
+  // --- Receive chat messages (student’s own + others shown by server) ---
+  socket.on('chat_message', function(data) {
+      var box = document.getElementById('chat-box');
+      var line = document.createElement('div');
+      line.textContent = `[${data.timestamp}] ${data.sender}: ${data.message}`;
+      box.appendChild(line);
+      box.scrollTop = box.scrollHeight; // auto-scroll
+  });
+
+    // --- Receive replies from admin ---
+    socket.on('admin_reply', function(data) {
+        var box = document.getElementById('chat-box');
+        var line = document.createElement('div');
+        line.innerHTML = `<b>Admin</b> [${data.timestamp}]: ${data.message}`;
+        line.style.color = "darkred";
+        box.appendChild(line);
+        box.scrollTop = box.scrollHeight; // auto-scroll
+    });
+
+  // --- Receive replies from admin ---
+  socket.on('admin_reply', function(data) {
+      var box = document.getElementById('chat-box');
+      var line = document.createElement('div');
+      line.innerHTML = `<b>Admin</b> [${data.timestamp}]: ${data.message}`;
+      line.style.color = "darkred";
+      box.appendChild(line);
+      box.scrollTop = box.scrollHeight; // auto-scroll
+  });
+</script>
+{% endblock %}

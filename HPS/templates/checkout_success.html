@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Successful</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <div class="container py-5">
+        <div class="card shadow-sm mx-auto" style="max-width: 500px;">
+            <div class="card-body text-center">
+                <h1 class="mb-4 text-success">✅ Order Placed!</h1>
+                <p class="lead">Thank you for your order.</p>
+                <p>Your order ID is <strong>{{ order_id }}</strong>.</p>
+                {% if discount_applied %}
+                    <div class="alert alert-success mt-3">🎉 <b>50% OFF</b> applied! This was your first order today.</div>
+                {% endif %}
+                <div class="mt-4">
+                    <h5>Order Summary</h5>
+                    <table class="table table-bordered">
+                        <thead><tr><th>Item</th><th>Qty</th><th>Price</th></tr></thead>
+                        <tbody>
+                        {% for d in details %}
+                        <tr>
+                            <td>{{ d.name }}</td>
+                            <td>{{ d.qty }}</td>
+                            <td>
+                                {% if d.discounted %}
+                                    <span style="color:green;font-weight:bold;">₹{{ '%.2f'|format(d.price_cents/100) }}</span>
+                                {% else %}
+                                    ₹{{ '%.2f'|format(d.price_cents/100) }}
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <a href="{{ url_for('track_order', order_id=order_id) }}" class="btn btn-success mt-3">Track Order</a>
+                <a href="{{ url_for('menu') }}" class="btn btn-primary mt-3 ms-2">Back to Menu</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

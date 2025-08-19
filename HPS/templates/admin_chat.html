@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Admin Chat{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h2>Messages from Students</h2>
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th scope="col">Student Name</th>
+        <th scope="col">Message</th>
+        <th scope="col">Date & Time</th>
+        <th scope="col">Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for msg in messages %}
+      <tr>
+        <td>{{ msg.username }}</td>
+        <td>{{ msg.message }}</td>
+        <td>{{ msg.timestamp }}</td>
+        <td>
+          <button class="btn btn-sm btn-outline-primary" onclick="replyTo('{{ msg.username }}')">Reply</button>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- Hidden reply form -->
+  <form id="reply-form" class="d-flex mt-3" style="display:none;">
+    <input type="hidden" id="reply-student">
+    <input id="reply-input" class="form-control me-2" type="text" placeholder="Type reply..." autocomplete="off" required>
+    <button class="btn btn-success" type="submit">Send Reply</button>
+  </form>
+
+  <!-- Live outgoing replies -->
+  <div id="sent-replies" class="mt-4">
+    <h5>Replies Sent</h5>
+    <div class="border rounded p-3 bg-light" style="height:200px; overflow-y:auto;"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"></script>
+<script>
+  var socket = io();
+  socket.emit('join', {room: 'admin_room'});
+
+  function replyTo(student) {
+      document.getElementById('reply-student').value = student;
+      document.getElementById('reply-form').style.display = 'flex';
+      document.getElementById('reply-input').focus();
+  }
+
+  document.getElementById('reply-form').onsubmit = function(e) {
+      e.preventDefault();
+      var student = document.getElementById('reply-student').value;
+      var msg = document.getElementById('reply-input').value;
+      if (msg.trim()) {
+          socket.emit('admin_reply', {student: student, message: msg});
+          // Show in "Replies Sent" log
+          var box = document.querySelector("#sent-replies div");
+          var line = document.createElement("div");
+          var now = new Date().toLocaleString();
+          line.innerHTML = `<b>To ${student}</b> [${now}]: ${msg}`;
+          box.appendChild(line);
+          box.scrollTop = box.scrollHeight;
+          document.getElementById('reply-input').value = '';
+      }
+  };
+</script>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Today's Dishes{% endblock %}
+{% block content %}
+<h1 class="mb-4 text-center">🍽 Today's Dishes</h1>
+
+{% if dishes %}
+    <div class="row">
+        {% for dish in dishes %}
+            <div class="col-md-4 mb-4">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ dish.name }}</h5>
+                        <p class="card-text">Price: ₹{{ "%.2f"|format(dish.price_cents / 100) }}</p>
+                        <p class="card-text">Stock: {{ dish.stock }}</p>
+                        <a href="{{ url_for('add_to_cart', item_id=dish.id) }}" class="btn btn-success btn-sm">Add to Cart</a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-warning text-center">
+        No dishes available today. Please check back later!
+    </div>
+{% endif %}
+{% endblock %}

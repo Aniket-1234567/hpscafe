@@ -1,0 +1,50 @@
+
+{% extends 'base.html' %}
+{% block title %}Full Menu{% endblock %}
+{% block content %}
+<h1 class="mb-4 text-center">📜 Full Menu</h1>
+
+{% if items %}
+    <table class="table table-bordered table-hover bg-white shadow-sm">
+        <thead class="table-primary">
+            <tr>
+                <th>Image</th>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Add</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+                <tr>
+                    <td>
+                        <img src="/static/item_images/{{ item.id }}.jpg" onerror="this.onerror=null;this.src='https://via.placeholder.com/48x48?text=Food';" alt="item image" class="rounded" style="width:48px;height:48px;object-fit:cover;">
+                    </td>
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.category }}</td>
+                    <td>₹{{ "%.2f"|format(item.price_cents / 100) }}</td>
+                    <td>{{ item.stock }}</td>
+                    <td>
+                        {% if item.stock > 0 %}
+                            {% if item.is_today %}
+                                <a href="{{ url_for('add_to_cart', item_id=item.id) }}" class="btn btn-success btn-sm">Add to Cart</a>
+                            {% else %}
+                                <button class="btn btn-secondary btn-sm" disabled>Not Available Today</button>
+                            {% endif %}
+                        {% else %}
+                            <span class="text-danger">Out of Stock</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <div class="alert alert-warning text-center">
+        Menu is empty right now. Please check later.
+    </div>
+{% endif %}
+{% endblock %}
+

@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Track Order{% endblock %}
+{% block content %}
+<h1 class="mb-4 text-center">📦 Track Your Order</h1>
+
+{% if order %}
+    <div class="card shadow-sm p-3">
+        <h5>Order ID: {{ order.id }}</h5>
+        <p><strong>Name:</strong> {{ order.student_name }}</p>
+        <p><strong>Status:</strong> 
+            {% if order.status == 'Pending' %}
+                <span class="badge bg-warning text-dark">{{ order.status }}</span>
+            {% elif order.status == 'In Progress' %}
+                <span class="badge bg-info text-dark">{{ order.status }}</span>
+            {% elif order.status == 'Completed' %}
+                <span class="badge bg-success">{{ order.status }}</span>
+            {% else %}
+                <span class="badge bg-secondary">{{ order.status }}</span>
+            {% endif %}
+        </p>
+        <hr>
+        <h6>Ordered Items:</h6>
+        <ul>
+            {% for item in items %}
+                <li>{{ item.name }} × {{ item.qty }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+{% else %}
+    <div class="alert alert-danger text-center">
+        No order found for this ID.
+    </div>
+{% endif %}
+{% endblock %}

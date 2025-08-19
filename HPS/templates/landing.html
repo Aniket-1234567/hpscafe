@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>School Canteen Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 text-center">
+            <h1 class="mb-4">Welcome to the School Canteen</h1>
+            <div class="d-grid gap-3">
+                <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg">Student Login</a>
+                <a href="{{ url_for('register') }}" class="btn btn-outline-primary btn-lg">Student Register</a>
+                <a href="{{ url_for('admin_login') }}" class="btn btn-warning btn-lg">Admin Login</a>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
